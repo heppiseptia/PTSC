@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aplikasi PTSC Sekolah</title>
+<style>
+:root{--navy:#173b35;--green:#286354;--mint:#eaf3ee;--gold:#d8a84e;--ink:#24312d;--muted:#68756f;--line:#dce5df;--paper:#fff;--bg:#f4f7f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#173b35,#2f6c59);color:white;padding:26px max(20px,calc((100% - 1100px)/2))}
+header .eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:11px;opacity:.8}h1{font-size:27px;margin:5px 0}header p{margin:0;opacity:.9}
+nav{display:flex;gap:8px;max-width:1100px;margin:18px auto 0;padding:0 16px;flex-wrap:wrap}
+nav button,.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:650;cursor:pointer}
+nav button{background:#e6eee9;color:#315247}nav button.active{background:var(--navy);color:white}
+main{max-width:1100px;margin:18px auto 50px;padding:0 16px}.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #20382c08}
+h2{font-size:19px;margin:0 0 14px;color:var(--navy)}h3{font-size:16px;margin:0 0 12px;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:650;color:#40534b}input,select,textarea{width:100%;border:1px solid #cfdad2;border-radius:8px;padding:10px 11px;font:inherit;background:white;color:var(--ink)}textarea{min-height:82px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #b5d7c5;border-color:var(--green)}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}.section-note{background:var(--mint);border-left:3px solid var(--green);padding:10px 12px;border-radius:6px;font-size:13px;margin-bottom:14px}
+.btn{background:var(--green);color:white}.btn.secondary{background:#e9efeb;color:#29483d}.btn.danger{background:#a7443c}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.score-box{background:#f5f8f5;border:1px solid var(--line);padding:10px;border-radius:9px}.score-box label{display:block;margin-bottom:5px}.score-result{font-weight:700;color:var(--green);margin-top:10px}
+.list-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border:0}.muted{color:var(--muted);font-size:13px}
+details{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}summary{cursor:pointer;font-weight:700;color:var(--green)}
+.score-table{width:100%;border-collapse:collapse;font-size:13px}.score-table td,.score-table th{border:1px solid var(--line);padding:8px;text-align:left}.score-table th{background:var(--mint)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.score-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}.card{padding:15px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.panel{display:none!important}#reportView{display:block!important}main{margin:0;max-width:none;padding:0}.card{box-shadow:none;border:0;padding:0}.report{font:12px/1.45 Arial}.report h1{color:#173b35}.report h2{border-bottom:1px solid #aaa;padding-bottom:4px;margin-top:17px}.report table{width:100%;border-collapse:collapse}.report td,.report th{border:1px solid #bbb;padding:6px;vertical-align:top}.report .meta{color:#555}.report .block{white-space:pre-wrap}}
+</style></head>
+<body>
+<header><div class="eyebrow">Panduan konferensi sekolah • siswa • orangtua</div><h1>PTSC — Parent Teacher Student Conference</h1><p>Formulir pemetaan rencana studi, refleksi, dan rencana tindak lanjut siswa</p></header>
+<nav class="no-print">
+<button class="active" data-tab="formPanel">Formulir PTSC</button><button data-tab="dataPanel">Data Siswa</button><button data-tab="guidePanel">Panduan Pengisian</button>
+</nav>
+<main>
+<section id="formPanel" class="panel active">
+<form id="ptscForm">
+<input type="hidden" id="recordId">
+<div class="card"><h2>1. Identitas Siswa</h2><div class="grid" id="identityFields"></div></div>
+<div class="card"><h2>2. Profil Akademik</h2><div class="grid" id="academicFields"></div></div>
+<div class="card"><h2>3. Profil Pribadi</h2><div class="section-note">Gambarkan karakter, kebiasaan belajar, kekuatan, minat umum, dan hal yang perlu dikembangkan. Hindari memberi label; tulis berdasarkan pengamatan dan cerita siswa.</div><div class="grid" id="personalFields"></div></div>
+<div class="card"><h2>4. Cita-cita dan Motivasi</h2><div class="grid" id="dreamFields"></div></div>
+<div class="card"><h2>5. Rencana Studi</h2><div class="section-note">Isi maksimal tiga alternatif. Jurusan, kampus, jalur masuk, dan akreditasi dapat didiskusikan bersama siswa dan orangtua. Skor 1–5 diisi berdasarkan panduan skor di tab Panduan Pengisian.</div>
+<div id="choices"></div></div>
+<div class="card"><h2>6. Rencana Aksi</h2><p class="muted">Tuliskan langkah konkret, penanggung jawab, dan target waktu. Tambahkan atau kosongkan sesuai kebutuhan.</p><div id="actionsFields"></div></div>
+<div class="card"><h2>7. Refleksi</h2><div class="grid" id="reflectionFields"></div></div>
+<div class="card"><h2>8. Catatan Diskusi PTSC</h2><div class="grid" id="discussionFields"></div></div>
+<div class="actions no-print"><button class="btn" type="submit">Simpan Data Siswa</button><button class="btn secondary" type="button" onclick="resetForm()">Formulir Baru</button><button class="btn secondary" type="button" onclick="previewCurrent()">Lihat / Cetak Laporan</button></div>
+</form></section>
+<section id="dataPanel" class="panel">
+<div class="card"><h2>Data Siswa Tersimpan</h2><p class="muted">Data tersimpan pada browser/perangkat ini. Ekspor cadangan secara berkala agar data aman.</p><div class="actions no-print"><button class="btn" onclick="exportBackup()">Ekspor Cadangan JSON</button><label class="btn secondary" style="display:inline-flex;align-items:center">Impor Cadangan<input type="file" accept=".json" onchange="importBackup(event)" hidden></label></div><div id="recordsList"></div></div>
+</section>
+<section id="guidePanel" class="panel">
+<div class="card"><h2>Panduan Penggunaan Aplikasi</h2>
+<ol><li>Buka tab <b>Formulir PTSC</b>, lalu isi identitas siswa dan bagian lainnya.</li><li>Isi tiga pilihan jurusan. Bila belum ada pilihan, bagian tersebut boleh dikosongkan dan dilengkapi saat diskusi.</li><li>Pilih skor 1–5 untuk empat aspek. Total berbobot akan dihitung otomatis.</li><li>Tekan <b>Simpan Data Siswa</b>. Data masuk ke tab <b>Data Siswa</b>.</li><li>Untuk membuat laporan individual, pilih <b>Lihat / Cetak</b> pada siswa yang diinginkan. Gunakan menu cetak browser lalu pilih <b>Save as PDF</b>.</li><li>Gunakan <b>Ekspor Cadangan JSON</b> untuk menyimpan salinan data. Impor cadangan dapat digunakan untuk memindahkan data ke browser/perangkat lain.</li></ol>
+<div class="section-note"><b>Catatan privasi:</b> Data disimpan di penyimpanan lokal browser pada perangkat yang digunakan, bukan otomatis dikirim ke server. Gunakan perangkat sekolah yang aman, batasi akses, dan ekspor cadangan secara teratur. Jangan menghapus data browser sebelum membuat cadangan.</div></div>
+<div class="card"><h2>Petunjuk Pengisian Skor Jurusan</h2><p>Gunakan skor berdasarkan diskusi dan bukti yang tersedia. Skor bukan hasil tes psikologi dan bukan keputusan otomatis tentang masa depan siswa.</p>
+<table class="score-table"><tr><th>Skor</th><th>Makna umum</th></tr><tr><td>5</td><td>Sangat kuat / sangat sesuai</td></tr><tr><td>4</td><td>Kuat / sesuai</td></tr><tr><td>3</td><td>Cukup / masih perlu dipastikan</td></tr><tr><td>2</td><td>Lemah / perlu perhatian</td></tr><tr><td>1</td><td>Sangat lemah / belum sesuai</td></tr></table>
+<div id="scoreGuides"></div>
+<h3>Perhitungan skor total</h3><p><b>Total = (Minat × 30%) + (Nilai × 25%) + (Karir × 25%) + (Dukungan × 20%).</b> Hasil berkisar 1,00–5,00. Skor membantu menyusun bahan diskusi, bukan menentukan jurusan secara mutlak.</p>
+</div></section>
+<section id="reportView" class="panel"><div class="card"><div class="actions no-print"><button class="btn secondary" onclick="backToData()">Kembali</button><button class="btn" onclick="window.print()">Cetak / Simpan PDF</button></div><div id="reportContent" class="report"></div></div></section>
+</main><footer>PTSC • Formulir pendamping diskusi siswa, guru, dan orangtua</footer>
+<script>
+const fields={
+identity:[
+['student','Nama lengkap siswa','text',true],['class','Kelas','text'],['nisn','NISN','text'],['schoolYear','Tahun ajaran','text'],['homeroom','Wali kelas','text'],['counselor','Guru BK / pendamping','text'],['parent','Nama orangtua/wali','text'],['phone','Kontak orangtua/wali','text'],['conferenceDate','Tanggal PTSC','date'],['meetingNo','Pertemuan ke-','text']
+],
+academic:[
+['favorite','Mata pelajaran yang dikuasai/disukai','textarea'],['challengeSubject','Mata pelajaran yang perlu ditingkatkan','textarea'],['average','Nilai rata-rata (jika tersedia)','text'],['rank','Peringkat / keterangan capaian (opsional)','text'],['achievement','Prestasi / penghargaan','textarea'],['activities','Ekstrakurikuler / kegiatan','textarea'],['studyHabit','Kebiasaan dan strategi belajar','textarea'],['academicTarget','Target akademik berikutnya','textarea']
+],
+personal:[
+['strength','Kekuatan / potensi diri','textarea'],['personality','Karakter dan sikap yang menonjol','textarea'],['interest','Ketertarikan / aktivitas yang disukai','textarea'],['development','Aspek pribadi yang perlu dikembangkan','textarea'],['values','Nilai atau prinsip yang dianggap penting','textarea']
+],
+dream:[
+['aspiration','Cita-cita / profesi yang diharapkan','textarea'],['motivation','Alasan dan motivasi memilih cita-cita','textarea'],['contribution','Kontribusi yang ingin diberikan kepada masyarakat/umat','textarea'],['inspiration','Tokoh / pengalaman yang menginspirasi','textarea']
+],
+reflection:[
+['achieved','Hal yang sudah dicapai','textarea'],['difficulty','Kesulitan utama saat ini','textarea'],['improve','Hal yang ingin diperbaiki','textarea'],['schoolSupport','Dukungan yang diharapkan dari sekolah','textarea'],['parentSupport','Dukungan yang diharapkan dari orangtua','textarea']
+],
+discussion:[
+['discussionPoints','Poin utama diskusi PTSC','textarea'],['studentVoice','Pandangan / komitmen siswa','textarea'],['parentVoice','Masukan dan harapan orangtua','textarea'],['teacherNote','Catatan / rekomendasi guru atau BK','textarea'],['agreement','Kesepakatan dan kesimpulan pertemuan','textarea']
+]};
+const labels={student:'Nama lengkap siswa',class:'Kelas',nisn:'NISN',schoolYear:'Tahun ajaran',homeroom:'Wali kelas',counselor:'Guru BK / pendamping',parent:'Nama orangtua/wali',phone:'Kontak orangtua/wali',conferenceDate:'Tanggal PTSC',meetingNo:'Pertemuan ke-',favorite:'Mapel yang dikuasai/disukai',challengeSubject:'Mapel yang perlu ditingkatkan',average:'Nilai rata-rata',rank:'Peringkat/capaian',achievement:'Prestasi/penghargaan',activities:'Ekstrakurikuler/kegiatan',studyHabit:'Kebiasaan belajar',academicTarget:'Target akademik',strength:'Kekuatan/potensi diri',personality:'Karakter dan sikap',interest:'Ketertarikan/aktivitas',development:'Aspek yang perlu dikembangkan',values:'Nilai/prinsip penting',aspiration:'Cita-cita/profesi',motivation:'Alasan dan motivasi',contribution:'Kontribusi bagi masyarakat/umat',inspiration:'Tokoh/pengalaman inspiratif',achieved:'Hal yang sudah dicapai',difficulty:'Kesulitan utama saat ini',improve:'Hal yang ingin diperbaiki',schoolSupport:'Dukungan sekolah',parentSupport:'Dukungan orangtua',discussionPoints:'Poin utama diskusi',studentVoice:'Pandangan/komitmen siswa',parentVoice:'Masukan/harapan orangtua',teacherNote:'Catatan/rekomendasi guru/BK',agreement:'Kesepakatan/kesimpulan'};
+function makeFields(target,arr){document.getElementById(target).innerHTML=arr.map(([id,label,type,required])=>`<div class="field ${type==='textarea'?'full':''}"><label for="${id}">${label}${required?' *':''}</label>${type==='textarea'?`<textarea id="${id}" ${required?'required':''}></textarea>`:`<input id="${id}" type="${type}" ${required?'required':''}>`}</div>`).join('')}
+makeFields('identityFields',fields.identity);makeFields('academicFields',fields.academic);makeFields('personalFields',fields.personal);makeFields('dreamFields',fields.dream);makeFields('reflectionFields',fields.reflection);makeFields('discussionFields',fields.discussion);
+const scoreInfo={
+interest:['Seberapa besar siswa menyukai jurusan ini?',['Tidak berminat; merasa terpaksa.','Kurang berminat; lebih karena saran orang lain/ikut teman.','Cukup berminat; masih ragu dan perlu eksplorasi.','Berminat tinggi; dapat membayangkan belajar di bidang ini.','Sangat berminat; pilihan yang diyakini dan konsisten.']],
+academic:['Seberapa sesuai kesiapan/nilai akademik siswa dengan jurusan ini?',['Belum mendukung; perlu fondasi dan peningkatan besar.','Kurang mendukung; banyak kompetensi perlu diperkuat.','Cukup; perlu usaha ekstra pada beberapa mata pelajaran.','Mendukung; memiliki bekal yang cukup untuk bersaing.','Sangat mendukung; capaian/prestasi relevan dan kuat.']],
+career:['Seberapa jelas prospek karier bidang ini menurut hasil eksplorasi?',['Belum terlihat jalur karier yang sesuai.','Prospek belum jelas atau peluangnya terbatas.','Ada peluang, tetapi perlu eksplorasi lebih lanjut.','Prospek baik dan jalur karier cukup jelas.','Prospek sangat jelas dan sesuai tujuan karier siswa.']],
+support:['Seberapa besar dukungan keluarga terhadap pilihan ini?',['Belum mendapat dukungan / terdapat penolakan kuat.','Dukungan masih rendah; ada keberatan penting.','Netral; masih perlu diskusi dan pertimbangan.','Mendukung dengan beberapa hal yang perlu disepakati.','Mendukung penuh dan siap membicarakan kebutuhan.']]
+};
+document.getElementById('scoreGuides').innerHTML=Object.entries(scoreInfo).map(([key,val])=>`<details><summary>Skor ${key==='interest'?'Minat':key==='academic'?'Nilai':key==='career'?'Karir':'Dukungan'}</summary><p>${val[0]}</p><ol>${val[1].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('');
+const choices=document.getElementById('choices');
+for(let i=1;i<=3;i++){choices.insertAdjacentHTML('beforeend',`<details open><summary>Pilihan Jurusan ${i}</summary><div class="grid">
+${fieldHTML(`major${i}`,'Nama jurusan/program studi')}${fieldHTML(`campus${i}`,'Nama kampus')}${fieldHTML(`path${i}`,'Jalur masuk yang diharapkan','select',['SNBP','SNBT','Mandiri','Seleksi prestasi/rapor','Seleksi keagamaan','Beasiswa','Jalur lainnya','Belum ditentukan'])}${fieldHTML(`accreditation${i}`,'Akreditasi program studi/kampus (tulis jenis & peringkat)','text',null,'Contoh: Unggul / A / Baik Sekali / belum diketahui')}
+</div><h3 style="margin-top:14px">Skor kesesuaian pilihan ${i}</h3><div class="score-grid">
+${scoreInput(i,'interest','Minat')}${scoreInput(i,'academic','Nilai')}${scoreInput(i,'career','Karir')}${scoreInput(i,'support','Dukungan')}
+</div><div class="score-result" id="total${i}">Skor total: —</div><div class="field" style="margin-top:10px"><label for="reason${i}">Alasan memilih jurusan dan kampus</label><textarea id="reason${i}" placeholder="Tuliskan alasan, pertimbangan, atau hal yang masih perlu diverifikasi"></textarea></div></details>`)}
+function fieldHTML(id,label,type='text',opts=null,placeholder=''){return `<div class="field"><label for="${id}">${label}</label>${type==='select'?`<select id="${id}"><option value="">Pilih / belum ditentukan</option>${opts.map(x=>`<option>${x}</option>`).join('')}</select>`:`<input id="${id}" type="${type}" placeholder="${placeholder}">`}</div>`}
+function scoreInput(i,key,label){return `<div class="score-box"><label for="s${i}_${key}">${label} (1–5)</label><select id="s${i}_${key}" onchange="updateScore(${i})"><option value="">Pilih</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join('')}</select><div class="hint">${key==='interest'?'Ketertarikan siswa':key==='academic'?'Kesiapan akademik':key==='career'?'Prospek karier': 'Dukungan keluarga'}</div></div>`}
+const actionHost=document.getElementById('actionsFields');
+for(let i=1;i<=5;i++)actionHost.insertAdjacentHTML('beforeend',`<details ${i===1?'open':''}><summary>Langkah aksi ${i}</summary><div class="grid">${fieldHTML(`action${i}`,'Langkah konkret')}${fieldHTML(`owner${i}`,'Penanggung jawab')}${fieldHTML(`deadline${i}`,'Target waktu','date')}${fieldHTML(`status${i}`,'Status','select',['Belum dimulai','Dalam proses','Selesai','Perlu ditinjau'])}</div></details>`);
+function updateScore(i){let vals=['interest','academic','career','support'].map(k=>Number(document.getElementById(`s${i}_${k}`).value));let out=document.getElementById(`total${i}`);if(vals.some(v=>!v)){out.textContent='Skor total: belum lengkap';return}let total=vals[0]*.30+vals[1]*.25+vals[2]*.25+vals[3]*.20;out.textContent=`Skor total berbobot: ${total.toFixed(2)} / 5,00`; }
+const allIds=[...Object.values(fields).flat().map(x=>x[0]),...Array.from({length:3},(_,i)=>{let n=i+1;return [`major${n}`,`campus${n}`,`path${n}`,`accreditation${n}`,`reason${n}`,`s${n}_interest`,`s${n}_academic`,`s${n}_career`,`s${n}_support`]}).flat(),...Array.from({length:5},(_,i)=>{let n=i+1;return [`action${n}`,`owner${n}`,`deadline${n}`,`status${n}`]}).flat()];
+function collect(){let d={};allIds.forEach(id=>d[id]=document.getElementById(id)?.value||'');d.id=document.getElementById('recordId').value||String(Date.now());d.updated=new Date().toISOString();return d}
+function fill(d){allIds.forEach(id=>{let el=document.getElementById(id);if(el)el.value=d[id]||''});document.getElementById('recordId').value=d.id||'';for(let i=1;i<=3;i++)updateScore(i)}
+function resetForm(){document.getElementById('ptscForm').reset();document.getElementById('recordId').value='';for(let i=1;i<=3;i++)updateScore(i);window.scrollTo({top:0,behavior:'smooth'})}
+function getRecords(){try{return JSON.parse(localStorage.getItem('ptsc_records')||'[]')}catch(e){return []}}
+function saveRecords(a){localStorage.setItem('ptsc_records',JSON.stringify(a))}
+document.getElementById('ptscForm').addEventListener('submit',e=>{e.preventDefault();let d=collect();let a=getRecords();let ix=a.findIndex(x=>x.id===d.id);if(ix>=0)a[ix]=d;else a.push(d);saveRecords(a);renderList();alert('Data PTSC berhasil disimpan di perangkat ini.');});
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderList(){let a=getRecords();let host=document.getElementById('recordsList');if(!a.length){host.innerHTML='<p class="muted">Belum ada data siswa tersimpan.</p>';return}host.innerHTML=a.sort((x,y)=>(x.student||'').localeCompare(y.student||'')).map(d=>`<div class="list-row"><div><b>${esc(d.student||'Tanpa nama')}</b><div class="muted">${esc(d.class)} · ${esc(d.schoolYear)} · Diperbarui ${new Date(d.updated).toLocaleDateString('id-ID')}</div></div><div class="actions no-print"><button class="btn secondary" onclick="editRecord('${d.id}')">Edit</button><button class="btn" onclick="showReport('${d.id}')">Lihat / Cetak</button><button class="btn danger" onclick="deleteRecord('${d.id}')">Hapus</button></div></div>`).join('')}
+function editRecord(id){let d=getRecords().find(x=>x.id===id);if(!d)return;fill(d);switchTab('formPanel');window.scrollTo(0,0)}
+function deleteRecord(id){if(!confirm('Hapus data siswa ini dari perangkat?'))return;saveRecords(getRecords().filter(x=>x.id!==id));renderList()}
+function exportBackup(){let blob=new Blob([JSON.stringify(getRecords(),null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cadangan-data-PTSC.json';a.click();URL.revokeObjectURL(a.href)}
+function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let incoming=JSON.parse(r.result);if(!Array.isArray(incoming))throw 0;let current=getRecords();incoming.forEach(d=>{let i=current.findIndex(x=>x.id===d.id);if(i>=0)current[i]=d;else current.push(d)});saveRecords(current);renderList();alert('Cadangan berhasil diimpor.');}catch(err){alert('File tidak valid atau format tidak sesuai.')}};r.readAsText(f);e.target.value=''}
+function val(d,id){return esc(d[id]||'—').replace(/\n/g,'<br>')}
+function reportHTML(d){let sections=[['Identitas Siswa',['student','class','nisn','schoolYear','homeroom','counselor','parent','phone','conferenceDate','meetingNo']],['Profil Akademik',['favorite','challengeSubject','average','rank','achievement','activities','studyHabit','academicTarget']],['Profil Pribadi',['strength','personality','interest','development','values']],['Cita-cita dan Motivasi',['aspiration','motivation','contribution','inspiration']],['Refleksi',['achieved','difficulty','improve','schoolSupport','parentSupport']],['Catatan Diskusi PTSC',['discussionPoints','studentVoice','parentVoice','teacherNote','agreement']]];
+let out=`<h1>Laporan PTSC — ${val(d,'student')}</h1><p class="meta">Parent Teacher Student Conference · ${val(d,'schoolYear')} · Tanggal: ${val(d,'conferenceDate')}</p>`;
+sections.forEach(([title,ids])=>{out+=`<h2>${title}</h2><table>${ids.map(id=>`<tr><th style="width:30%">${labels[id]}</th><td>${val(d,id)}</td></tr>`).join('')}</table>`});
+out+='<h2>Rencana Studi</h2>';for(let i=1;i<=3;i++){let total=['interest','academic','career','support'].map(k=>Number(d[`s${i}_${k}`]||0));let complete=total.every(Boolean);let score=complete?(total[0]*.3+total[1]*.25+total[2]*.25+total[3]*.2).toFixed(2):'Belum lengkap';out+=`<h3>Pilihan ${i}: ${val(d,`major${i}`)}</h3><table><tr><th>Kampus</th><td>${val(d,`campus${i}`)}</td></tr><tr><th>Jalur masuk</th><td>${val(d,`path${i}`)}</td></tr><tr><th>Akreditasi</th><td>${val(d,`accreditation${i}`)}</td></tr><tr><th>Skor minat</th><td>${val(d,`s${i}_interest`)}</td></tr><tr><th>Skor nilai</th><td>${val(d,`s${i}_academic`)}</td></tr><tr><th>Skor karir</th><td>${val(d,`s${i}_career`)}</td></tr><tr><th>Skor dukungan</th><td>${val(d,`s${i}_support`)}</td></tr><tr><th>Skor total berbobot</th><td>${score} / 5,00</td></tr><tr><th>Alasan/pertimbangan</th><td>${val(d,`reason${i}`)}</td></tr></table>`}
+out+='<h2>Rencana Aksi</h2><table><tr><th>Langkah</th><th>Penanggung jawab</th><th>Target waktu</th><th>Status</th></tr>';for(let i=1;i<=5;i++){if(d[`action${i}`]||d[`owner${i}`]||d[`deadline${i}`]||d[`status${i}`])out+=`<tr><td>${val(d,`action${i}`)}</td><td>${val(d,`owner${i}`)}</td><td>${val(d,`deadline${i}`)}</td><td>${val(d,`status${i}`)}</td></tr>`}out+='</table><p class="meta" style="margin-top:24px">Dokumen hasil pengisian dan diskusi PTSC. Periksa kembali kebenaran data sebelum dibagikan.</p>';return out}
+function showReport(id){let d=getRecords().find(x=>x.id===id);if(!d)return;document.getElementById('reportContent').innerHTML=reportHTML(d);switchTab('reportView');}
+function previewCurrent(){let d=collect();document.getElementById('reportContent').innerHTML=reportHTML(d);switchTab('reportView')}
+function backToData(){switchTab('dataPanel')}
+function switchTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dataPanel')renderList()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+renderList();for(let i=1;i<=3;i++)updateScore(i);
+</script></body></html>
